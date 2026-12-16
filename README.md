@@ -1,6 +1,20 @@
 # 单机斗地主（Android）
 
+[![Android CI](https://github.com/lc17123/doudizhu/actions/workflows/android.yml/badge.svg)](https://github.com/lc17123/doudizhu/actions/workflows/android.yml)
+
 纯本地单机斗地主，1 名玩家 + 2 名电脑。Kotlin + Jetpack Compose，无网络、无广告、无第三方 SDK。
+
+## 界面
+
+| 发牌 · 叫地主 | 抢地主 | 玩家出牌回合 |
+| :---: | :---: | :---: |
+| ![发牌](docs/screenshots/01-table.png) | ![抢地主](docs/screenshots/02-bidding.png) | ![我的回合](docs/screenshots/03-my-turn.png) |
+
+| 出牌阶段 | 结算 |
+| :---: | :---: |
+| ![出牌](docs/screenshots/04-playing.png) | ![结算](docs/screenshots/05-result.png) |
+
+截图来自工程内的离屏渲染测试（Robolectric + `@GraphicsMode(NATIVE)`），运行 `./gradlew testDebugUnitTest` 后会重新生成到 `app/build/screenshots/`，不需要真机或模拟器。
 
 ## 功能
 
@@ -37,13 +51,47 @@ app/src/main/java/com/lc/doudizhu/
 
 ## 构建
 
+**环境要求**
+
+- JDK 17（`java -version` 需为 17；AGP 8.5 不支持更高版本的 JDK 编译 target）
+- Android SDK：`platforms;android-34`、`build-tools;34.0.0`
+- 告知 Gradle SDK 位置，二选一（后者优先）：
+  - 环境变量 `ANDROID_HOME`
+  - 工程根目录的 `local.properties` 写入 `sdk.dir=<你的 Android SDK 路径>`（该文件已在 `.gitignore` 中，不会提交）
+
+**常用命令**
+
 ```bash
-# 需要 JDK 17，以及 Android SDK（platforms;android-34、build-tools;34.0.0）
 ./gradlew assembleDebug        # 产物 app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest    # 规则引擎 + 模拟整局对局测试
+./gradlew testDebugUnitTest    # 29 个单元测试
+./gradlew testDebugUnitTest --tests "com.lc.doudizhu.ScreenshotTest"   # 只重出界面截图
 ```
 
-`local.properties` 中的 `sdk.dir` 指向本机 Android SDK。
+**首次构建说明**
+
+- 首次执行 `./gradlew` 会按 `gradle/wrapper/gradle-wrapper.properties` 里的地址下载 Gradle 8.7（当前指向腾讯云镜像，境外网络可自行改为 `https://services.gradle.org/distributions/gradle-8.7-bin.zip`）
+- 依赖仓库在 `settings.gradle.kts` 中配置为「阿里云镜像优先，`google()` / `mavenCentral()` 兜底」，国内、海外都能拉到
+- Robolectric 首次跑测试会额外下载 `android-all` 运行时，属正常现象
+
+## 测试
+
+| 测试类 | 用例数 | 覆盖 |
+| :--- | ---: | :--- |
+| `engine.RulesTest` | 9 | 牌型识别、大小比较、炸弹与王炸优先级 |
+| `engine.GameEngineTest` | 10 | 发牌、叫地主流程、出牌轮转、胜负判定 |
+| `AppSmokeTest` | 2 | Activity 启动与首帧渲染 |
+| `ScoreAndFlowTest` | 3 | 分数结算、累计积分持久化 |
+| `ScreenshotTest` | 5 | 离屏渲染五个界面状态（产物即上面的截图） |
+
+## 持续集成
+
+`.github/workflows/android.yml`：推送到 `main` 或提交 PR 时自动执行
+
+1. `gradle testDebugUnitTest` —— 29 个单元测试
+2. `gradle assembleDebug` —— 构建 debug APK
+3. 上传 `doudizhu-debug-apk` artifact（Actions 页面每次运行都可下载安装）
+
+CI 中不依赖 wrapper 下载：用 `gradle/actions/setup-gradle` 直接安装 Gradle 8.7，避开国内镜像在境外 runner 上可能不可达的问题。
 
 ## 规则简化说明
 
