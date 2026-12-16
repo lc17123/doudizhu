@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Doudizhu" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#FF0C3B2E</item>
+        <item name="android:navigationBarColor">#FF061F19</item>
+    </style>
+</resources>
